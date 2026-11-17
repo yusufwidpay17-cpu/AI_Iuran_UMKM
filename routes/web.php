@@ -124,6 +124,10 @@ Route::get('/sync-db', function () {
         } catch (\Exception $e) {}
 
         try {
+            \Illuminate\Support\Facades\DB::statement("ALTER TABLE tagihan ADD COLUMN IF NOT EXISTS jenis_iuran VARCHAR(50) NOT NULL DEFAULT 'Iuran Harian' AFTER tarif_id");
+        } catch (\Exception $e) {}
+
+        try {
             \Illuminate\Support\Facades\DB::statement("ALTER TABLE pedagang MODIFY COLUMN status_legal VARCHAR(50) NOT NULL DEFAULT 'legal'");
         } catch (\Exception $e) {}
 
