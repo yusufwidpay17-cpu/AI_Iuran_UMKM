@@ -16,6 +16,8 @@ use App\Http\Controllers\PenggunaController;
 use App\Http\Controllers\PedagangPortalController;
 use App\Http\Controllers\KalenderOperasionalController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\PengingatController;
 
 /*
 |--------------------------------------------------------------------------
@@ -336,6 +338,10 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/tagihan/generate', [TagihanController::class, 'generate'])->name('tagihan.generate');
         Route::post('/tagihan/{id}/bayar', [TagihanController::class, 'bayar'])->name('tagihan.bayar');
         Route::post('/tagihan/{id}/tidak-ada', [TagihanController::class, 'tidakAda'])->name('tagihan.tidak-ada');
+
+        // Pengingat Pembayaran & Log Pengiriman
+        Route::get('/pengingat-pembayaran', [PengingatController::class, 'index'])->name('pengingat.index');
+        Route::post('/pengingat-pembayaran/{pedagangId}/kirim', [PengingatController::class, 'kirim'])->name('pengingat.kirim');
     });
 
 
@@ -400,6 +406,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/{id}/dampak', [KalenderOperasionalController::class, 'previewDampak'])->name('dampak');
             Route::post('/{id}/koreksi-tagihan', [KalenderOperasionalController::class, 'koreksiTagihan'])->name('koreksi-tagihan');
         });
+
+        // Audit Log & Penelusuran Aktivitas Admin
+        Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
 
         // Manajemen Pengguna & Hak Akses
         Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna.index');

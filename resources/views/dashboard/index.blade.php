@@ -346,6 +346,40 @@
     </div>
 </div>
 
+<!-- 2b. ANALITIK PENERIMAAN, TUNGGAKAN, & PEMBEBASAN RETRIBUSI -->
+<div class="stats-grid" style="margin-top: 16px; margin-bottom: 16px;">
+    <div class="stat-card" style="border-left: 3px solid var(--primary);">
+        <div class="stat-label" style="color: var(--primary);">Total Penerimaan Keseluruhan</div>
+        <div class="stat-value numeric-display" style="color: var(--primary);">Rp {{ number_format($totalPenerimaanSemua, 0, ',', '.') }}</div>
+        <div class="stat-sub">Akumulasi Realisasi Retribusi Masuk</div>
+    </div>
+    <div class="stat-card" style="border-left: 3px solid var(--secondary);">
+        <div class="stat-label" style="color: var(--secondary);">Penerimaan Bulan Ini</div>
+        <div class="stat-value numeric-display" style="color: var(--secondary);">Rp {{ number_format($incomeThisMonth, 0, ',', '.') }}</div>
+        <div class="stat-sub">
+            @if(!is_null($incomeComparisonPct))
+                @if($incomeComparisonPct >= 0)
+                    <span style="color: #059669; font-weight: 700;">+{{ $incomeComparisonPct }}%</span> vs bulan lalu (Rp {{ number_format($incomeLastMonth, 0, ',', '.') }})
+                @else
+                    <span style="color: #dc2626; font-weight: 700;">{{ $incomeComparisonPct }}%</span> vs bulan lalu (Rp {{ number_format($incomeLastMonth, 0, ',', '.') }})
+                @endif
+            @else
+                Bulan lalu: Rp {{ number_format($incomeLastMonth, 0, ',', '.') }}
+            @endif
+        </div>
+    </div>
+    <div class="stat-card" style="border-left: 3px solid var(--error);">
+        <div class="stat-label" style="color: var(--error);">Total Tunggakan Aktif</div>
+        <div class="stat-value numeric-display" style="color: var(--error);">Rp {{ number_format($totalTunggakan, 0, ',', '.') }}</div>
+        <div class="stat-sub" style="color: var(--error); font-weight: 600;">Piutang Belum Lunas</div>
+    </div>
+    <div class="stat-card" style="border-left: 3px solid #d97706;">
+        <div class="stat-label" style="color: #b45309;">Total Pembebasan Retribusi</div>
+        <div class="stat-value numeric-display" style="color: #d97706;">Rp {{ number_format($totalPembebasanRetribusi, 0, ',', '.') }}</div>
+        <div class="stat-sub">{{ $pembebasanTagihanCount }} Tagihan Dibatalkan &bull; {{ $hariBebasIuranCount }} Hari Bebas Iuran</div>
+    </div>
+</div>
+
 <!-- 3. GRID SECTION B & C (PEDAGANG BELUM BAYAR & TOP 5 TUNGGAKAN) -->
 <div class="grid-uneven" style="margin-bottom: 16px;">
     
@@ -394,6 +428,9 @@
                                     <button class="btn btn-primary btn-sm" onclick="openBayarModal('{{ $unp->id }}', '{{ addslashes($unp->pedagang->nama_pedagang ?? '') }}', '{{ $unp->nominal_tagihan }}')">
                                         Bayar
                                     </button>
+                                    <a href="{{ route('pengingat.index', ['search' => $unp->pedagang->no_kios ?? '']) }}" class="btn btn-secondary btn-sm" title="Kirim pengingat tunggakan via WA / Email">
+                                        Ingatkan
+                                    </a>
                                     <a href="{{ route('pedagang.show', $unp->pedagang_id) }}" class="btn btn-secondary btn-sm">
                                         Detail
                                     </a>
@@ -488,6 +525,32 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- 5. SECTION E: GRAFIK ANALITIK PERBANDINGAN ANTARPERIODE -->
+<div class="grid-2" style="margin-bottom: 16px;">
+    <div class="card" style="margin-bottom: 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div>
+                <h3 class="card-title" style="margin-bottom: 0;">Tren Penerimaan 7 Hari Terakhir</h3>
+                <div style="font-size: 0.75rem; color: var(--outline);">Realisasi pemasukan retribusi harian</div>
+            </div>
+        </div>
+        <div style="position: relative; height: 240px; width: 100%;">
+            <canvas id="chart7Days"></canvas>
+        </div>
+    </div>
+    <div class="card" style="margin-bottom: 0;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <div>
+                <h3 class="card-title" style="margin-bottom: 0;">Perbandingan Penerimaan 6 Bulan Terakhir</h3>
+                <div style="font-size: 0.75rem; color: var(--outline);">Evaluasi penerimaan retribusi antarperiode bulanan</div>
+            </div>
+        </div>
+        <div style="position: relative; height: 240px; width: 100%;">
+            <canvas id="chart6Months"></canvas>
+        </div>
     </div>
 </div>
 
@@ -847,6 +910,82 @@
 
     document.addEventListener('DOMContentLoaded', function() {
         initDashboardPrayerWidget();
+
+        if (typeof Chart !== 'undefined') {
+            const labels7 = {!! json_encode($chart7Labels) !!};
+            const values7 = {!! json_encode($chart7Values) !!};
+            const labelsMonth = {!! json_encode($chartMonthLabels) !!};
+            const valuesMonth = {!! json_encode($chartMonthValues) !!};
+
+            const ctx7 = document.getElementById('chart7Days');
+            if (ctx7) {
+                new Chart(ctx7, {
+                    type: 'line',
+                    data: {
+                        labels: labels7,
+                        datasets: [{
+                            label: 'Penerimaan Harian (Rp)',
+                            data: values7,
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                            borderWidth: 2.5,
+                            fill: true,
+                            tension: 0.35,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#059669'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'Rp ' + Number(value).toLocaleString('id-ID');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const ctxMonth = document.getElementById('chart6Months');
+            if (ctxMonth) {
+                new Chart(ctxMonth, {
+                    type: 'bar',
+                    data: {
+                        labels: labelsMonth,
+                        datasets: [{
+                            label: 'Penerimaan Bulanan (Rp)',
+                            data: valuesMonth,
+                            backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                            borderColor: '#1d4ed8',
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value) {
+                                        return 'Rp ' + Number(value).toLocaleString('id-ID');
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
     });
 </script>
 @endsection

@@ -12,6 +12,7 @@ class LogPengiriman extends Model
     protected $table = 'log_pengiriman';
     protected $keyType = 'string';
     public $incrementing = false;
+    public $timestamps = false;
 
     protected $fillable = [
         'id',

@@ -117,6 +117,16 @@
                         Riwayat Transaksi
                     </a>
 
+                    @if(in_array(Auth::user()->role ?? '', ['superadmin', 'admin', 'petugas']))
+                        <!-- 5b. Pengingat Pembayaran -->
+                        <a href="{{ route('pengingat.index') }}" class="sidebar-nav-item {{ Route::is('pengingat.*') ? 'active' : '' }}">
+                            <svg class="sidebar-nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                            </svg>
+                            Pengingat & Log
+                        </a>
+                    @endif
+
                     @if(in_array(Auth::user()->role ?? '', ['superadmin', 'admin']))
                         <!-- 6. Laporan -->
                         <a href="{{ route('laporan.index') }}" class="sidebar-nav-item {{ Route::is('laporan.*') ? 'active' : '' }}">
@@ -151,7 +161,15 @@
                             Cek Deteksi Pedagang
                         </a>
 
-                        <!-- 8. Manajemen Pengguna -->
+                        <!-- 8. Audit Log Aktivitas -->
+                        <a href="{{ route('audit-log.index') }}" class="sidebar-nav-item {{ Route::is('audit-log.*') ? 'active' : '' }}">
+                            <svg class="sidebar-nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Audit Log
+                        </a>
+
+                        <!-- 9. Manajemen Pengguna -->
                         <a href="{{ route('pengguna.index') }}" class="sidebar-nav-item {{ Route::is('pengguna.*') ? 'active' : '' }}">
                             <svg class="sidebar-nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
@@ -318,6 +336,13 @@
                                     Riwayat Transaksi
                                 </a>
 
+                                @if(in_array(Auth::user()->role ?? '', ['superadmin', 'admin', 'petugas']))
+                                    <a href="{{ route('pengingat.index') }}" class="sidebar-nav-item {{ Route::is('pengingat.*') ? 'active' : '' }}">
+                                        <svg class="sidebar-nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                                        Pengingat & Log
+                                    </a>
+                                @endif
+
                                 @if(in_array(Auth::user()->role ?? '', ['superadmin', 'admin']))
                                     <a href="{{ route('laporan.index') }}" class="sidebar-nav-item {{ Route::is('laporan.*') ? 'active' : '' }}">
                                         <svg class="sidebar-nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -334,6 +359,10 @@
                                     <a href="{{ route('segmentasi.cek') }}" class="sidebar-nav-item {{ Route::is('segmentasi.cek') ? 'active' : '' }}">
                                         <svg class="sidebar-nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                                         Cek Deteksi Pedagang
+                                    </a>
+                                    <a href="{{ route('audit-log.index') }}" class="sidebar-nav-item {{ Route::is('audit-log.*') ? 'active' : '' }}">
+                                        <svg class="sidebar-nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                        Audit Log
                                     </a>
                                     <a href="{{ route('pengguna.index') }}" class="sidebar-nav-item {{ Route::is('pengguna.*') ? 'active' : '' }}">
                                         <svg class="sidebar-nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>

@@ -17,6 +17,12 @@
         </p>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ route('audit-log.index', ['kategori' => 'kalender']) }}" class="btn btn-secondary" style="display: flex; align-items: center; gap: 8px; font-weight: 600;">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            Riwayat Aktivitas Admin
+        </a>
         <button type="button" class="btn btn-primary" onclick="bukaModalTambahKalender()" style="display: flex; align-items: center; gap: 8px; font-weight: 700;">
             <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Pedagang;
 use App\Models\Tagihan;
 use App\Models\Lapak;
+use App\Models\KalenderOperasional;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -133,14 +134,61 @@ class DashboardController extends Controller
             ? round(($totalIuranTerkumpulHariIni / $targetIuranHariIni) * 100, 1) 
             : 0;
 
-        // 3. Arrears & Monthly Income
+        // 3. Arrears, Monthly Income & Period Comparison
         $totalTunggakan = (float) Tagihan::whereIn('status_bayar', ['belum_bayar', 'bayar_sebagian'])
             ->selectRaw('COALESCE(SUM(nominal_tagihan - nominal_dibayar), 0) as total')
             ->value('total');
 
         $startThisMonth = Carbon::now()->startOfMonth()->format('Y-m-d');
         $endThisMonth = Carbon::now()->endOfMonth()->format('Y-m-d');
-        $incomeThisMonth = Tagihan::whereBetween('tanggal_tagihan', [$startThisMonth, $endThisMonth])->sum('nominal_dibayar');
+        $incomeThisMonth = (float) Tagihan::whereBetween('tanggal_tagihan', [$startThisMonth, $endThisMonth])->sum('nominal_dibayar');
+
+        $startLastMonth = Carbon::now()->subMonth()->startOfMonth()->format('Y-m-d');
+        $endLastMonth = Carbon::now()->subMonth()->endOfMonth()->format('Y-m-d');
+        $incomeLastMonth = (float) Tagihan::whereBetween('tanggal_tagihan', [$startLastMonth, $endLastMonth])->sum('nominal_dibayar');
+        $totalPenerimaanSemua = (float) Tagihan::sum('nominal_dibayar');
+        $incomeComparisonPct = $incomeLastMonth > 0
+            ? round((($incomeThisMonth - $incomeLastMonth) / $incomeLastMonth) * 100, 1)
+            : null;
+
+        // 3b. Pembebasan Retribusi (Tagihan dibatalkan & Hari Bebas Iuran Kalender Operasional)
+        $cancelledBills = Tagihan::with('tarif')->where('status_bayar', 'dibatalkan')->get();
+        $pembebasanTagihanCount = $cancelledBills->count();
+        $pembebasanDariTagihan = (float) $cancelledBills->sum(function ($t) {
+            return (float) ($t->tarif->nominal_harian ?? 0);
+        });
+        $cancelledDates = $cancelledBills->map(function ($t) {
+            return Carbon::parse($t->tanggal_tagihan)->format('Y-m-d');
+        })->unique()->all();
+
+        $bebasIuranRules = KalenderOperasional::where('status', 'aktif')
+            ->where('kebijakan_iuran', 'bebas_iuran')
+            ->whereDate('tanggal_mulai', '<=', $today)
+            ->get();
+
+        $activeMerchantsWithTarif = Pedagang::with('tarif')->where('status_pedagang', 'aktif')->get();
+        $pembebasanDariKalender = 0.0;
+        $countedFreeDates = [];
+        foreach ($bebasIuranRules as $rule) {
+            $cur = Carbon::parse($rule->tanggal_mulai);
+            $end = Carbon::parse($rule->tanggal_selesai)->min(Carbon::today());
+            while ($cur->lte($end)) {
+                $dStr = $cur->format('Y-m-d');
+                if (!isset($countedFreeDates[$dStr])) {
+                    $countedFreeDates[$dStr] = true;
+                    if (!in_array($dStr, $cancelledDates, true)) {
+                        foreach ($activeMerchantsWithTarif as $m) {
+                            if (empty($m->tanggal_daftar) || Carbon::parse($m->tanggal_daftar)->format('Y-m-d') < $dStr) {
+                                $pembebasanDariKalender += (float) ($m->tarif->nominal_harian ?? 0);
+                            }
+                        }
+                    }
+                }
+                $cur->addDay();
+            }
+        }
+        $hariBebasIuranCount = count($countedFreeDates);
+        $totalPembebasanRetribusi = $pembebasanDariTagihan + $pembebasanDariKalender;
 
         // 4. Section B: Pedagang Belum Bayar Hari Ini (with days arrears and total arrears optimized via batch query)
         $unpaidMerchantsToday = Tagihan::with('pedagang')
@@ -235,6 +283,12 @@ class DashboardController extends Controller
             'persenPelunasanHariIni',
             'totalTunggakan',
             'incomeThisMonth',
+            'incomeLastMonth',
+            'incomeComparisonPct',
+            'totalPenerimaanSemua',
+            'totalPembebasanRetribusi',
+            'pembebasanTagihanCount',
+            'hariBebasIuranCount',
             'unpaidMerchantsToday',
             'topArrears',
             'recentTransactions',
