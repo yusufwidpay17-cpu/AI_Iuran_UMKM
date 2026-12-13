@@ -213,10 +213,10 @@
                         }
                     @endphp
                     <tr>
-                        <td class="numeric-display" style="font-weight: 700;">{{ $seg->pedagang->no_kios }}</td>
+                        <td class="numeric-display" style="font-weight: 700;">{{ optional($seg->pedagang)->no_kios ?? '-' }}</td>
                         <td>
-                            <div style="font-weight: 600; color: var(--on-surface);">{{ $seg->pedagang->nama_pedagang }}</div>
-                            <div style="font-size: 0.75rem; color: var(--outline);">Usaha: {{ $seg->pedagang->nama_usaha ?? '-' }}</div>
+                            <div style="font-weight: 600; color: var(--on-surface);">{{ optional($seg->pedagang)->nama_pedagang ?? '-' }}</div>
+                            <div style="font-size: 0.75rem; color: var(--outline);">Usaha: {{ optional($seg->pedagang)->nama_usaha ?? '-' }}</div>
                         </td>
                         <td>
                             <span class="badge {{ $segmentClass }}">

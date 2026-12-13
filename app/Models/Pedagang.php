@@ -42,17 +42,32 @@ class Pedagang extends Model
         'saldo_deposit',
     ];
 
-    public function getFotoProfilUrlAttribute()
+    private function resolveImageUrl(?string $value): ?string
     {
-        if (empty($this->foto_profil)) {
+        if (empty($value)) {
             return null;
         }
 
-        if (str_starts_with($this->foto_profil, 'data:image') || str_starts_with($this->foto_profil, 'http://') || str_starts_with($this->foto_profil, 'https://')) {
-            return $this->foto_profil;
+        if (str_starts_with($value, 'data:image') || str_starts_with($value, 'http://') || str_starts_with($value, 'https://')) {
+            return $value;
         }
 
-        return asset($this->foto_profil);
+        return asset($value);
+    }
+
+    public function getFotoProfilUrlAttribute()
+    {
+        return $this->resolveImageUrl($this->foto_profil);
+    }
+
+    public function getFotoKtpUrlAttribute()
+    {
+        return $this->resolveImageUrl($this->foto_ktp);
+    }
+
+    public function getFotoIzinUsahaUrlAttribute()
+    {
+        return $this->resolveImageUrl($this->foto_izin_usaha);
     }
 
     public function tarif()

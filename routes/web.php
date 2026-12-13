@@ -128,6 +128,19 @@ Route::get('/sync-db', function () {
         } catch (\Exception $e) {}
 
         try {
+            \Illuminate\Support\Facades\DB::statement("CREATE TABLE IF NOT EXISTS password_resets (
+                email VARCHAR(255) NOT NULL PRIMARY KEY,
+                token VARCHAR(255) NOT NULL,
+                created_at TIMESTAMP NULL DEFAULT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        } catch (\Exception $e) {}
+
+        try {
+            \Illuminate\Support\Facades\DB::statement("ALTER TABLE pedagang MODIFY COLUMN foto_ktp MEDIUMTEXT NULL");
+            \Illuminate\Support\Facades\DB::statement("ALTER TABLE pedagang MODIFY COLUMN foto_izin_usaha MEDIUMTEXT NULL");
+        } catch (\Exception $e) {}
+
+        try {
             \Illuminate\Support\Facades\DB::statement("ALTER TABLE pedagang MODIFY COLUMN status_legal VARCHAR(50) NOT NULL DEFAULT 'legal'");
         } catch (\Exception $e) {}
 

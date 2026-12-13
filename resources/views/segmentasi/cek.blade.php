@@ -110,7 +110,7 @@
                     </div>
                     <div style="display: flex; justify-content: space-between; font-size: 0.9375rem; padding: 4px 0;">
                         <span style="color: var(--outline); font-weight: 500;">Tarif Harian</span>
-                        <span style="font-weight: 700; color: var(--primary);">Rp {{ number_format($selectedPedagang->tarif->nominal_harian, 2, ',', '.') }}</span>
+                        <span style="font-weight: 700; color: var(--primary);">Rp {{ number_format(optional($selectedPedagang->tarif)->nominal_harian ?? 0, 2, ',', '.') }}</span>
                     </div>
                 </div>
             </div>

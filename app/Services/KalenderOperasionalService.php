@@ -274,6 +274,9 @@ class KalenderOperasionalService
 
         $rule = $this->getRuleForDate($tanggalJatuhTempo);
         $isBebasIuran = $rule && $rule->isBebasIuran();
+        if ($isBebasIuran) {
+            return null;
+        }
 
         $tarif = $pedagang->tarif ?? \App\Models\Tarif::find($pedagang->tarif_id);
         $nominal = (float) ($tarif->nominal_harian ?? 0);

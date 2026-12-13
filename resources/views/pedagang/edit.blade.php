@@ -307,11 +307,9 @@
             <div class="form-group">
                 <label for="foto_ktp" class="form-label">Ganti Foto KTP</label>
                 <input type="file" name="foto_ktp" id="foto_ktp" class="form-control" style="padding-top: var(--space-sm);" accept="image/*">
-                @if($pedagangs->foto_ktp ?? $pedagang->foto_ktp)
+                @if($pedagang->foto_ktp_url)
                     <div style="margin-top: var(--space-sm);">
-                        <a href="{{ asset($pedagang->foto_ktp) }}" target="_blank" style="font-size: 0.8125rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                            Lihat Foto KTP Saat Ini
-                        </a>
+                        <img src="{{ $pedagang->foto_ktp_url }}" alt="Foto KTP" style="max-height: 80px; border-radius: 6px; border: 1px solid var(--outline-variant); display: block; margin-bottom: 4px;">
                     </div>
                 @endif
                 @error('foto_ktp')
@@ -323,11 +321,9 @@
             <div class="form-group">
                 <label for="foto_izin_usaha" class="form-label">Ganti Surat Izin Usaha</label>
                 <input type="file" name="foto_izin_usaha" id="foto_izin_usaha" class="form-control" style="padding-top: var(--space-sm);" accept="image/*">
-                @if($pedagangs->foto_izin_usaha ?? $pedagang->foto_izin_usaha)
+                @if($pedagang->foto_izin_usaha_url)
                     <div style="margin-top: var(--space-sm);">
-                        <a href="{{ asset($pedagang->foto_izin_usaha) }}" target="_blank" style="font-size: 0.8125rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                            Lihat Surat Izin Saat Ini
-                        </a>
+                        <img src="{{ $pedagang->foto_izin_usaha_url }}" alt="Surat Izin Usaha" style="max-height: 80px; border-radius: 6px; border: 1px solid var(--outline-variant); display: block; margin-bottom: 4px;">
                     </div>
                 @endif
                 @error('foto_izin_usaha')

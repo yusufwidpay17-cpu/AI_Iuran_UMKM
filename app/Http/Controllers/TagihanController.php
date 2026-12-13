@@ -374,6 +374,10 @@ class TagihanController extends Controller
         $alasan = $request->input('alasan') ?? $request->input('catatan') ?? 'Toko Tutup / Tidak Berdagang';
         $bebasIuran = $request->has('bebas_iuran') ? $request->boolean('bebas_iuran') : true;
 
+        if ($bebasIuran && (float) $tagihan->nominal_dibayar > 0) {
+            return back()->with('error', 'Tagihan ini sudah memiliki riwayat pembayaran sah sebesar Rp ' . number_format($tagihan->nominal_dibayar, 0, ',', '.') . '. Pembatalan bebas iuran tidak diperbolehkan demi menjaga integritas kas.');
+        }
+
         if ($bebasIuran) {
             $tagihan->nominal_tagihan = 0.00;
             $tagihan->nominal_dibayar = 0.00;

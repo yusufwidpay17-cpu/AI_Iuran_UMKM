@@ -35,13 +35,14 @@ def main():
     # Base directory is the parent of the ml directory
     base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
     
-    # Load environment configs
+    # Load environment configs (prefer OS env vars, fall back to .env)
     env = load_env(base_dir)
-    db_host = env.get('DB_HOST', '127.0.0.1')
-    db_port = int(env.get('DB_PORT', '3306'))
-    db_name = env.get('DB_DATABASE', 'db_tagihan_pasar')
-    db_user = env.get('DB_USERNAME', 'root')
-    db_pass = env.get('DB_PASSWORD', '')
+    db_host = os.environ.get('DB_HOST') or env.get('DB_HOST', '127.0.0.1')
+    db_port = int(os.environ.get('DB_PORT') or env.get('DB_PORT', '3306'))
+    db_name = os.environ.get('DB_DATABASE') or env.get('DB_DATABASE', 'db_tagihan_pasar')
+    db_user = os.environ.get('DB_USERNAME') or env.get('DB_USERNAME', 'root')
+    db_pass = os.environ.get('DB_PASSWORD') if 'DB_PASSWORD' in os.environ else env.get('DB_PASSWORD', '')
+    use_ssl = db_host not in ('127.0.0.1', 'localhost')
 
     print("Connecting to database...")
     try:
@@ -50,7 +51,8 @@ def main():
             port=db_port,
             database=db_name,
             user=db_user,
-            password=db_pass
+            password=db_pass,
+            ssl_disabled=not use_ssl
         )
         cursor = conn.cursor(dictionary=True, buffered=True)
     except Exception as e:

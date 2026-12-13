@@ -632,18 +632,22 @@
                     </select>
                 </div>
                 <div class="form-group" style="margin-bottom: 14px;">
-                    <label class="form-label" style="font-weight: 700;">Nominal Dibayar (Rp) *</label>
-                    <input type="number" name="nominal_tagihan" class="form-input" required min="0" value="5000" step="500" style="border-radius: 8px; font-weight: 800; color: #047857; font-size: 1.125rem;">
+                    <label class="form-label" style="font-weight: 700;">Nominal Tagihan (Rp) *</label>
+                    <input type="number" name="nominal_tagihan" id="tambah-nominal-tagihan" class="form-input" required min="0" value="5000" step="500" style="border-radius: 8px; font-weight: 800; color: #047857; font-size: 1.125rem;">
                 </div>
                 <div class="form-group" style="margin-bottom: 14px;">
                     <label class="form-label" style="font-weight: 700;">Status Pembayaran *</label>
-                    <select name="status_pembayaran" class="form-select" required style="border-radius: 8px; min-height: 42px;">
+                    <select name="status_pembayaran" id="tambah-status-pembayaran" class="form-select" required onchange="toggleTambahCicilan(this)" style="border-radius: 8px; min-height: 42px;">
                         <option value="lunas">SUDAH BAYAR</option>
                         <option value="belum_bayar">BELUM BAYAR</option>
                         <option value="bayar_sebagian">CICIL</option>
                     </select>
                     <!-- Default method kept for database integrity -->
                     <input type="hidden" name="metode_bayar" value="tunai">
+                </div>
+                <div class="form-group" id="tambah-cicilan-group" style="margin-bottom: 14px; display: none;">
+                    <label class="form-label" style="font-weight: 700;">Nominal Dibayar / Cicilan (Rp) *</label>
+                    <input type="number" name="nominal_dibayar" id="tambah-nominal-dibayar" class="form-input" min="0" step="500" disabled placeholder="Masukkan nominal yang dibayarkan..." style="border-radius: 8px; font-weight: 700; color: #b45309;">
                 </div>
                 <div class="form-group" style="margin-bottom: 14px;">
                     <label class="form-label" style="font-weight: 700;">Catatan / Keterangan Transaksi</label>
@@ -823,6 +827,20 @@
     }
     function closeTambahIuranModal() {
         document.getElementById('modal-tambah-iuran').classList.remove('active');
+    }
+    function toggleTambahCicilan(selectEl) {
+        const group = document.getElementById('tambah-cicilan-group');
+        const input = document.getElementById('tambah-nominal-dibayar');
+        if (selectEl && selectEl.value === 'bayar_sebagian') {
+            group.style.display = 'block';
+            input.disabled = false;
+            input.required = true;
+        } else {
+            group.style.display = 'none';
+            input.disabled = true;
+            input.required = false;
+            input.value = '';
+        }
     }
 
     function openGenerateModal() {

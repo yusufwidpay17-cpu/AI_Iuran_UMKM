@@ -118,31 +118,15 @@ class PedagangController extends Controller
         $data['saldo_deposit'] = $request->input('saldo_deposit') ?? 0;
 
         if ($request->hasFile('foto_profil')) {
-            $file = $request->file('foto_profil');
-            $filename = time() . '_profil_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
-            try {
-                if (!file_exists(public_path('uploads/profil'))) {
-                    @mkdir(public_path('uploads/profil'), 0777, true);
-                }
-                $file->move(public_path('uploads/profil'), $filename);
-                $data['foto_profil'] = 'uploads/profil/' . $filename;
-            } catch (\Exception $e) {
-                $data['foto_profil'] = 'data:' . $file->getMimeType() . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
-            }
+            $data['foto_profil'] = $this->storeUploadedImage($request->file('foto_profil'), 'profil', 'profil');
         }
 
         if ($request->hasFile('foto_ktp')) {
-            $file = $request->file('foto_ktp');
-            $filename = time() . '_ktp_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/ktp'), $filename);
-            $data['foto_ktp'] = 'uploads/ktp/' . $filename;
+            $data['foto_ktp'] = $this->storeUploadedImage($request->file('foto_ktp'), 'ktp', 'ktp');
         }
 
         if ($request->hasFile('foto_izin_usaha')) {
-            $file = $request->file('foto_izin_usaha');
-            $filename = time() . '_izin_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/izin'), $filename);
-            $data['foto_izin_usaha'] = 'uploads/izin/' . $filename;
+            $data['foto_izin_usaha'] = $this->storeUploadedImage($request->file('foto_izin_usaha'), 'izin', 'izin');
         }
 
         try {
@@ -296,43 +280,18 @@ class PedagangController extends Controller
         $data['saldo_deposit'] = $request->input('saldo_deposit') ?? 0;
 
         if ($request->hasFile('foto_profil')) {
-            if ($pedagang->foto_profil && !str_starts_with($pedagang->foto_profil, 'data:') && file_exists(public_path($pedagang->foto_profil))) {
-                @unlink(public_path($pedagang->foto_profil));
-            }
-            $file = $request->file('foto_profil');
-            $filename = time() . '_profil_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
-            try {
-                if (!file_exists(public_path('uploads/profil'))) {
-                    @mkdir(public_path('uploads/profil'), 0777, true);
-                }
-                $file->move(public_path('uploads/profil'), $filename);
-                $data['foto_profil'] = 'uploads/profil/' . $filename;
-            } catch (\Exception $e) {
-                $data['foto_profil'] = 'data:' . $file->getMimeType() . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
-            }
+            $data['foto_profil'] = $this->storeUploadedImage($request->file('foto_profil'), 'profil', 'profil', $pedagang->foto_profil);
 
             // Sync ke user account jika ada
             User::where('pedagang_id', $pedagang->id)->update(['foto_profil' => $data['foto_profil']]);
         }
 
         if ($request->hasFile('foto_ktp')) {
-            if ($pedagang->foto_ktp && file_exists(public_path($pedagang->foto_ktp))) {
-                @unlink(public_path($pedagang->foto_ktp));
-            }
-            $file = $request->file('foto_ktp');
-            $filename = time() . '_ktp_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/ktp'), $filename);
-            $data['foto_ktp'] = 'uploads/ktp/' . $filename;
+            $data['foto_ktp'] = $this->storeUploadedImage($request->file('foto_ktp'), 'ktp', 'ktp', $pedagang->foto_ktp);
         }
 
         if ($request->hasFile('foto_izin_usaha')) {
-            if ($pedagang->foto_izin_usaha && file_exists(public_path($pedagang->foto_izin_usaha))) {
-                @unlink(public_path($pedagang->foto_izin_usaha));
-            }
-            $file = $request->file('foto_izin_usaha');
-            $filename = time() . '_izin_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/izin'), $filename);
-            $data['foto_izin_usaha'] = 'uploads/izin/' . $filename;
+            $data['foto_izin_usaha'] = $this->storeUploadedImage($request->file('foto_izin_usaha'), 'izin', 'izin', $pedagang->foto_izin_usaha);
         }
 
         try {
@@ -439,5 +398,28 @@ class PedagangController extends Controller
         $noKios = sprintf('%s-%02d', $letter, $nextNum);
 
         return response()->json(['no_kios' => $noKios]);
+    }
+
+    /**
+     * Save uploaded image locally or fall back to base64 data URI on read-only serverless filesystems.
+     */
+    private function storeUploadedImage(\Illuminate\Http\UploadedFile $file, string $folder, string $prefix, ?string $oldPath = null): string
+    {
+        if ($oldPath && !str_starts_with($oldPath, 'data:') && file_exists(public_path($oldPath))) {
+            @unlink(public_path($oldPath));
+        }
+
+        $filename = time() . '_' . $prefix . '_' . Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME)) . '.' . $file->getClientOriginalExtension();
+        $targetDir = public_path('uploads/' . $folder);
+
+        try {
+            if (!file_exists($targetDir)) {
+                @mkdir($targetDir, 0777, true);
+            }
+            $file->move($targetDir, $filename);
+            return 'uploads/' . $folder . '/' . $filename;
+        } catch (\Throwable $e) {
+            return 'data:' . $file->getMimeType() . ';base64,' . base64_encode(file_get_contents($file->getRealPath()));
+        }
     }
 }

@@ -201,7 +201,9 @@ class DashboardController extends Controller
             $date = Carbon::today()->subDays($i);
             $dateStr = $date->format('Y-m-d');
             $label = $date->isoFormat('D MMM');
-            $match = $raw7DaysData->firstWhere('tanggal_tagihan', $dateStr);
+            $match = $raw7DaysData->first(function($item) use ($dateStr) {
+                return Carbon::parse($item->tanggal_tagihan)->format('Y-m-d') === $dateStr;
+            });
             
             $chart7Labels[] = $label;
             $chart7Values[] = $match ? (float)$match->total_dibayar : 0.00;

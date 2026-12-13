@@ -118,6 +118,10 @@ class PendaftaranController extends Controller
             return back()->with('error', 'Pendaftaran ini sudah disetujui sebelumnya.');
         }
 
+        if (Pedagang::where('no_kios', $pendaftaran->no_kios)->exists()) {
+            return back()->with('error', "Nomor kios {$pendaftaran->no_kios} sudah dipakai pedagang lain. Silakan ubah nomor kios pada data pendaftaran terlebih dahulu.");
+        }
+
         // Create active merchant
         $pedagangId = (string) Str::uuid();
         $pedagang = Pedagang::create([

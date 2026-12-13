@@ -3,6 +3,10 @@
 // Forward Vercel serverless requests to Laravel
 define('LARAVEL_START', microtime(true));
 
+// Normalize script path so Laravel does not strip '/api' from '/api/*' routes
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+
 // Create temporary directory structure for storage on Vercel (/tmp is writeable)
 $tmpStorage = '/tmp/storage';
 if (!is_dir($tmpStorage . '/framework/views')) {

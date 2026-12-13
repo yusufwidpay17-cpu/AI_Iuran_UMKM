@@ -55,7 +55,7 @@ class SegmentasiController extends Controller
         $scatterData = [];
         foreach ($segmentations as $seg) {
             $snapshot = $seg->fitur_snapshot;
-            if (isset($snapshot['pc1']) && isset($snapshot['pc2'])) {
+            if ($seg->pedagang && isset($snapshot['pc1']) && isset($snapshot['pc2'])) {
                 $scatterData[] = [
                     'x' => (float)$snapshot['pc1'],
                     'y' => (float)$snapshot['pc2'],
@@ -97,9 +97,11 @@ class SegmentasiController extends Controller
             return back()->with('error', 'Tidak ada pedagang aktif untuk dianalisis.');
         }
 
+        $extractedCount = 0;
         foreach ($pedagangs as $pdg) {
-            // Compute payment statistics for the merchant
+            // Compute payment statistics for the merchant (exclude cancelled / bebas_iuran days)
             $stats = Tagihan::where('pedagang_id', $pdg->id)
+                ->where('status_bayar', '!=', 'dibatalkan')
                 ->whereBetween('tanggal_tagihan', [$startDate, $endDate])
                 ->selectRaw("
                     COUNT(*) as total_hari,
@@ -150,32 +152,38 @@ class SegmentasiController extends Controller
                         'dihitung_pada' => $batchTime,
                     ]
                 );
+                $extractedCount++;
             }
         }
 
-        // Phase 2: Execute K-Means Python Script
+        if ($extractedCount === 0) {
+            return back()->with('error', "Tidak ada data tagihan pada rentang {$startDate} s/d {$endDate} untuk dianalisis.");
+        }
+
+        // Phase 2: Try K-Means Python Script locally, fall back to PHP serverless engine if Python is unavailable
         $pythonScript = base_path('ml/train_kmeans.py');
-        
-        // Execute the script and catch error logs
         $output = [];
-        $returnVar = 0;
-        $command = "python \"$pythonScript\" 2>&1";
-        
-        exec($command, $output, $returnVar);
-        
-        $outputLog = implode("\n", $output);
+        $returnVar = 1;
+
+        if (function_exists('exec') && env('APP_ENV') === 'local') {
+            $command = "python \"$pythonScript\" 2>&1";
+            @exec($command, $output, $returnVar);
+        }
 
         if ($returnVar !== 0) {
-            // Write to audit log as failed
-            AuditLog::create([
-                'id' => (string) Str::uuid(),
-                'user_id' => Auth::id(),
-                'aksi' => 'TRAIN_AI_FAILED',
-                'deskripsi' => 'Gagal melatih model AI. Error: ' . substr($outputLog, 0, 500),
-                'created_at' => now(),
-            ]);
+            $phpResult = app(\App\Services\KMeansSegmentationService::class)->runFromLatestFeatures();
+            if (!$phpResult['success']) {
+                $outputLog = implode("\n", $output);
+                AuditLog::create([
+                    'id' => (string) Str::uuid(),
+                    'user_id' => Auth::id(),
+                    'aksi' => 'TRAIN_AI_FAILED',
+                    'deskripsi' => 'Gagal melatih model AI: ' . ($phpResult['message'] ?? substr($outputLog, 0, 500)),
+                    'created_at' => now(),
+                ]);
 
-            return back()->with('error', 'Gagal melatih model AI. Kode keluar: ' . $returnVar . ". Log:\n" . $outputLog);
+                return back()->with('error', 'Gagal melatih model AI: ' . ($phpResult['message'] ?? $outputLog));
+            }
         }
 
         // Write to audit log as success

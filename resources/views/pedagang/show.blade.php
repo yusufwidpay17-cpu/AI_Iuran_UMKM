@@ -190,16 +190,16 @@
                             </div>
                             <div>
                                 <span style="font-size: 0.75rem; color: var(--outline); display: block;">Foto KTP</span>
-                                @if ($pedagang->foto_ktp)
-                                    <a href="{{ asset($pedagang->foto_ktp) }}" target="_blank" style="font-size: 0.8125rem; text-decoration: underline;">Lihat KTP</a>
+                                @if ($pedagang->foto_ktp_url)
+                                    <img src="{{ $pedagang->foto_ktp_url }}" alt="Foto KTP" style="max-height: 70px; border-radius: 6px; border: 1px solid var(--outline-variant); margin-top: 4px;">
                                 @else
                                     <span style="font-size: 0.8125rem; color: var(--outline); font-style: italic;">Belum diupload</span>
                                 @endif
                             </div>
                             <div>
                                 <span style="font-size: 0.75rem; color: var(--outline); display: block;">Surat Izin Usaha</span>
-                                @if ($pedagang->foto_izin_usaha)
-                                    <a href="{{ asset($pedagang->foto_izin_usaha) }}" target="_blank" style="font-size: 0.8125rem; text-decoration: underline;">Lihat Izin Usaha</a>
+                                @if ($pedagang->foto_izin_usaha_url)
+                                    <img src="{{ $pedagang->foto_izin_usaha_url }}" alt="Izin Usaha" style="max-height: 70px; border-radius: 6px; border: 1px solid var(--outline-variant); margin-top: 4px;">
                                 @else
                                     <span style="font-size: 0.8125rem; color: var(--outline); font-style: italic;">Belum diupload</span>
                                 @endif

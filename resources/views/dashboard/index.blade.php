@@ -517,9 +517,16 @@
                         <option value="transfer">Transfer Bank</option>
                     </select>
                 </div>
+                <div class="form-group">
+                    <label class="form-label">Status Pembayaran</label>
+                    <select name="status_pembayaran" class="form-select" required>
+                        <option value="lunas">SUDAH BAYAR (Lunas)</option>
+                        <option value="bayar_sebagian">CICIL (Bayar Sebagian)</option>
+                    </select>
+                </div>
                 <div class="form-group" style="margin-bottom: 0;">
-                    <label class="form-label">No Bukti / Keterangan</label>
-                    <input type="text" name="no_bukti" class="form-input" placeholder="Opsional (Struk/Keterangan)">
+                    <label class="form-label">Catatan Transaksi</label>
+                    <input type="text" name="catatan" class="form-input" placeholder="Opsional (Keterangan pembayaran)">
                 </div>
             </div>
             <div class="modal-footer">
@@ -695,12 +702,6 @@
                 // Proteksi mutlak bug ICU Android: jika menghasilkan kata 'mei' / 'may' / dll, ganti menjadi 'Jumadilawal'
                 if (finalMonth.toLowerCase() === 'mei' || finalMonth.toLowerCase() === 'may' || finalMonth.toLowerCase() === 'jumadil awal') {
                     finalMonth = 'Jumadilawal';
-                }
-
-                // Normalisasi tanggal rukyatul hilal: pastikan hari ini tepat 3 Jumadilawal
-                let dNum = parseInt(day, 10);
-                if (dNum === 4 || dNum === 2) {
-                    day = '3';
                 }
 
                 if (day && finalMonth && year) {

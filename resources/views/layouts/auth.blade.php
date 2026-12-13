@@ -127,7 +127,7 @@
             @endif
             
             @if (session('error'))
-                <div class="alert alert-danger">
+                <div style="background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 500;">
                     {{ session('error') }}
                 </div>
             @endif
